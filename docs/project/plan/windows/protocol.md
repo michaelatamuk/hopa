@@ -21,6 +21,7 @@ memory/skill families as additive v1 messages.
 | `turn.pause` | - | pause before the next step and hand the foreground to the person |
 | `turn.resume` | - | resume after a takeover; the loop re-observes before deciding |
 | `configure` | `bridgeUrl`, `useBridge`, `bridgeToken`, `bridgeRefresh`, `modelProvider`, `modelBaseUrl`, `modelName`, `modelKey`, `tone`, `profile`, `replay`, `planFirst`, `instantCommands`, `vision`, `cloudFallback`, `fallbackProvider`, `fallbackBaseUrl`, `fallbackModelName`, `fallbackModelKey` | settings in memory; secrets are never written to disk here; the fallback key is only sent when the person allowed the local→API fallback |
+| `model.test` | `id` | run one tiny completion through the configured provider, for the Settings test button |
 | `gateway.state` | `paired`, `phoneOnline` | P4: whether this PC has a gateway credential and a phone peer; a phone approval is only accepted while both are true |
 | `device.result` | `id`, `ok`, `error?`, `observation?`, `app?` | the host performed, or refused, a requested device action |
 | `browser.result` | `id`, `ok`, `error?`, `text?` | the host performed, or refused, a `web.*` action in the WebView2 surface |
@@ -71,6 +72,7 @@ memory/skill families as additive v1 messages.
 | `browser.request` | `id`, `op` (`navigate`, `read`, `click`, `type`), plus op fields | perform one `web.*` action in the host's WebView2 window |
 | `approval.request` | `id`, `title`, `body`, `amount`, `merchant`, `consequence`, `isPayment`, `action` | ask the person |
 | `session` | `token`, `refresh` | the sidecar rotated the bridge pair; the host persists it |
+| `model.test` | `id`, `ok`, `text`, `error?`, `millis` | one probe result; no screen, no records |
 | `backend.pair` | `ok`, `error?` | the reply to a backend pairing attempt; never carries a secret |
 | `turn.end` | `id`, `conversationId`, `title`, `answer`, `steps[]`, `chainOk`, `plan[]`, `checkpoints?`, `modelInput?` | the turn finished; `plan` is the steps waiting for approval on a plan-first turn; `checkpoints` is `{complete, missing[]}` when the request named any; `modelInput` is `uia-tree` when a model read the accessibility tree |
 | `conversation.*` | echo `id` plus the payload | replies to the conversation messages above |

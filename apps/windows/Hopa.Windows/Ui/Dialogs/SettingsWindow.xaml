@@ -118,6 +118,15 @@
                                        TextWrapping="Wrap" Margin="0,2,0,0" />
                         </StackPanel>
 
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Button x:Name="TestModelButton" Content="Test configured model"
+                                    Height="30" Margin="0,0,8,0" Click="TestModel_Click" />
+                            <TextBlock x:Name="ModelTestStatus" FontSize="10" Foreground="#6B665C"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="240" />
+                        </StackPanel>
+                        <TextBlock Text="Uses the saved settings; save and reopen to test changes."
+                                   FontSize="9.5" Foreground="#9A9488" Margin="0,0,0,12" />
+
                         <TextBlock Text="Tone" FontSize="11.5" Foreground="#6B665C" />
                         <ComboBox x:Name="ToneBox" Height="32" Margin="0,4,0,0">
                             <ComboBoxItem Content="warm" />

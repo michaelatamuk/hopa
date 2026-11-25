@@ -244,6 +244,23 @@ public sealed partial class EngineHostClient : IAsyncDisposable, IChatEngine
         return response["conversation"] as JsonObject;
     }
 
+    /// <summary>
+    /// One tiny completion against the configured provider. It answers "does
+    /// this endpoint/key/file reply", not "is the plan good".
+    /// </summary>
+    public async Task<ModelTestResult> TestModelAsync()
+    {
+        var response = await RequestAsync(
+            "model.test",
+            new JsonObject(),
+            TimeSpan.FromMinutes(5));
+        return new ModelTestResult(
+            response["ok"]?.GetValue<bool>() == true,
+            response["text"]?.GetValue<string>() ?? "",
+            response["error"]?.GetValue<string>(),
+            response["millis"]?.GetValue<long>() ?? 0);
+    }
+
     public async Task<JsonObject> ConfigureAsync(
         AppSettings settings,
         string bridgeToken,

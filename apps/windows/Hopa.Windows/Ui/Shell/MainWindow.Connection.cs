@@ -42,6 +42,7 @@ public partial class MainWindow : Window
                 var tier = message["tier"]?.GetValue<string>() ?? "";
                 var executed = message["executed"]?.GetValue<bool>() == true;
                 Log($"step {index}: {action} tier={tier} executed={executed}");
+                Dispatcher.BeginInvoke(() => NoteWorkingStep($"{action} (step {index})"));
             };
             started.GatewayStateChanged += gateway => Dispatcher.BeginInvoke(() =>
             {

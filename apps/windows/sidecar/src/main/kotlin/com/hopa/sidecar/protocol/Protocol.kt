@@ -14,6 +14,7 @@ import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import com.hopa.sidecar.turn.TurnOutcome
+import com.hopa.sidecar.turn.ModelProbe
 import com.hopa.sidecar.store.HandoffTask
 import com.hopa.sidecar.store.HistoryEntry
 import com.hopa.sidecar.store.UsageStats
@@ -239,6 +240,16 @@ object Protocol {
         put("type", "session")
         put("token", token)
         put("refresh", refresh)
+    }
+
+    /** One "does it answer" probe; no screen, no plan, no records. */
+    fun modelTest(id: String, probe: ModelProbe): JsonObject = buildJsonObject {
+        put("type", "model.test")
+        put("id", id)
+        put("ok", probe.ok)
+        put("text", probe.text)
+        put("millis", probe.millis)
+        probe.error?.let { put("error", it) }
     }
 
     fun conversationDeleted(id: String, ok: Boolean): JsonObject = buildJsonObject {

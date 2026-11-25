@@ -25,6 +25,7 @@ import com.hopa.sidecar.protocol.handler.DeviceHandler
 import com.hopa.sidecar.protocol.handler.FileHandler
 import com.hopa.sidecar.protocol.handler.HistoryHandler
 import com.hopa.sidecar.protocol.handler.MemoryHandler
+import com.hopa.sidecar.protocol.handler.ModelHandler
 import com.hopa.sidecar.protocol.handler.ProfilesHandler
 import com.hopa.sidecar.protocol.handler.RecipesHandler
 import com.hopa.sidecar.protocol.handler.SkillHandler
@@ -152,6 +153,7 @@ internal fun runProtocol(options: CliOptions) {
         handlers = listOf(
             ConversationHandler(io, store),
             TurnHandler(io, engine),
+            ModelHandler(io, engine),
             FileHandler(io, attachments),
             MemoryHandler(io, memory),
             SkillHandler(io, skills),

@@ -8,6 +8,7 @@
     { "$ref": "#/$defs/log" },
     { "$ref": "#/$defs/configured" },
     { "$ref": "#/$defs/session" },
+    { "$ref": "#/$defs/modelTest" },
     { "$ref": "#/$defs/turnEnd" },
     { "$ref": "#/$defs/step" },
     { "$ref": "#/$defs/taskError" },
@@ -67,6 +68,18 @@
         "type": { "const": "session" },
         "token": { "type": "string" },
         "refresh": { "type": "string" }
+      }
+    },
+    "modelTest": {
+      "type": "object",
+      "required": ["type", "id", "ok", "text", "millis"],
+      "properties": {
+        "type": { "const": "model.test" },
+        "id": { "type": "string" },
+        "ok": { "type": "boolean" },
+        "text": { "type": "string" },
+        "error": { "type": "string" },
+        "millis": { "type": "integer", "minimum": 0 }
       }
     },
     "turnEnd": {

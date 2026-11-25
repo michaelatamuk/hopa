@@ -764,6 +764,33 @@ public partial class SettingsWindow : Window
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
+    private async void TestModel_Click(object sender, RoutedEventArgs e)
+    {
+        if (engine == null)
+        {
+            ModelTestStatus.Text = "Start the sidecar from the main window first.";
+            return;
+        }
+
+        TestModelButton.IsEnabled = false;
+        ModelTestStatus.Text = "Testing the configured provider…";
+        try
+        {
+            var result = await engine.TestModelAsync();
+            ModelTestStatus.Text = result.Ok
+                ? $"OK in {result.Millis} ms: {result.Text}"
+                : $"Failed in {result.Millis} ms: {result.Error}";
+        }
+        catch (Exception error)
+        {
+            ModelTestStatus.Text = $"Failed: {error.Message}";
+        }
+        finally
+        {
+            TestModelButton.IsEnabled = true;
+        }
+    }
+
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         var settings = store.Load();

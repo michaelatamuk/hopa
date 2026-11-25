@@ -164,6 +164,13 @@ class TurnEngine(
         .filter { it.kind == "app" && it.bundle.isNotEmpty() }
         .map { InstalledApp(packageName = it.bundle, label = it.display) }
 
+    /** One probe from the Settings button; the reply is a `model.test` frame. */
+    fun startModelTest(id: String) {
+        scope.launch {
+            io.send(Protocol.modelTest(id, ModelProber(model()).probe()))
+        }
+    }
+
     /** The window path: launch the turn, stream `step` events, finish with `turn.end`. */
     fun startTurn(
         id: String,

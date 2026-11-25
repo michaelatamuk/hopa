@@ -13,11 +13,13 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using System.Windows.Shell;
+using System.Windows.Threading;
 using Hopa.Windows.Ui.Chat;
 using Hopa.Windows.Ui.Dialogs;
 using Hopa.Windows.Integrations.Device;
 using Hopa.Windows.Integrations.Engine;
 using Hopa.Windows.Integrations.Gateway;
+using Hopa.Windows.Integrations.LocalModels;
 using Hopa.Windows.Storage;
 using Hopa.Windows.Integrations.Voice;
 
@@ -25,6 +27,10 @@ namespace Hopa.Windows.Ui.Shell;
 
 public partial class MainWindow : Window
 {
+    private DispatcherTimer? workingTimer;
+    private DateTime workingSince;
+    private string workingSource = "";
+    private string workingStep = "";
 
 
 
@@ -85,7 +91,7 @@ public partial class MainWindow : Window
         }
 
         TakeoverButton.Visibility = Visibility.Visible;
-        StatusText.Text = "Working...";
+        StartWorkingStatus();
         Chat.ScrollToEnd();
         try
         {
@@ -146,8 +152,52 @@ public partial class MainWindow : Window
             }
 
             TakeoverButton.Visibility = Visibility.Collapsed;
+            StopWorkingStatus();
             WriteLog();
         }
+    }
+
+    /// <summary>
+    /// The status line while a turn runs: which model is answering, how long it
+    /// has been running, and the last step. A local turn can take minutes, so a
+    /// bare "Working..." tells the person nothing.
+    /// </summary>
+    private void StartWorkingStatus()
+    {
+        var settings = new SettingsStore().Load();
+        workingSource = settings.ModelProvider.ToLowerInvariant() switch
+        {
+            "on-device" => $"On-device {LocalModelManager.Default.Name}",
+            "lan" => $"{settings.ModelName} on the LAN",
+            "stub" => "Demo",
+            _ => settings.ModelName,
+        };
+        workingSince = DateTime.UtcNow;
+        workingStep = "";
+        workingTimer?.Stop();
+        workingTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        workingTimer.Tick += (_, _) => UpdateWorkingStatus();
+        workingTimer.Start();
+        UpdateWorkingStatus();
+    }
+
+    private void UpdateWorkingStatus()
+    {
+        var seconds = (int)(DateTime.UtcNow - workingSince).TotalSeconds;
+        var step = workingStep.Length > 0 ? $"  ·  {workingStep}" : "";
+        StatusText.Text = $"Working… {workingSource}  ·  {seconds}s{step}";
+    }
+
+    private void StopWorkingStatus()
+    {
+        workingTimer?.Stop();
+        workingTimer = null;
+    }
+
+    /// <summary>The last executed action, so the wait names what is happening.</summary>
+    private void NoteWorkingStep(string step)
+    {
+        workingStep = step;
     }
 
     private async Task SendFromComposerAsync()
