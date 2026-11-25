@@ -107,9 +107,13 @@ multi-minute local turn legible.
 ## 6. Unified UI (MODEL-16…17)
 
 - [ ] **MODEL-16** one Answer source selector: Auto / Anchors / Tree / Local /
-      API, with an honest unavailable state.
-- [ ] **MODEL-17** model picker, test button, status: local ready / API ready /
-      demo / no key.
+      API, with an honest unavailable state. Windows still shows provider and
+      step source as two explicit controls; collapsing them is a design change,
+      not a label change.
+- [x] **MODEL-17** model picker, test button, status: local ready / API ready /
+      demo / no key. `model.test` backs a "Test configured model" button with
+      latency and text or error; Android already had "Save and test". The
+      on-device picker is the install panel while one curated model is offered.
 
 ## 7. Evidence and release (MODEL-18…20)
 

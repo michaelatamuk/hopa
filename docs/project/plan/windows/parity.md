@@ -53,7 +53,7 @@ desktop form. The phase plan is [total-parity.md](total-parity.md).
 | Android screen | Source | Windows equivalent | Status |
 |---|---|---|---|
 | Settings hub with search | `apps/android/feature/settings/src/main/kotlin/com/hopa/feature/settings/SettingsScreen.kt` | navigation hub with search and subpages | new |
-| Settings - Answers (model, key, vision) | `apps/android/feature/settings/src/main/kotlin/com/hopa/feature/settings/SettingsModelScreen.kt` | API/LAN/Demo provider, endpoint, key, vision; demo hides the endpoint fields | adapt |
+| Settings - Answers (model, key, vision) | `apps/android/feature/settings/src/main/kotlin/com/hopa/feature/settings/SettingsModelScreen.kt` | API/LAN/Demo/on-device provider, endpoint, key, vision; demo and local hide the cloud fields; `Test configured model` calls `model.test`; the chat status names the model, elapsed time and last step | adapt |
 | On-device small model | `apps/android/feature/settings/src/main/kotlin/com/hopa/feature/settings/LocalModelSection.kt` | llama.cpp on loopback, curated Qwen3 1.7B (GGUF, 32k), install/import/delete and status in Settings → Answers; one curated card, not the full Android catalogue | adapt |
 | Settings — My computer (pairing) | `apps/android/feature/execution/src/main/kotlin/com/hopa/feature/execution/ComputerScreen.kt` | backend pairing and bridge address | have |
 | Settings — Tone and length | `apps/android/feature/settings/src/main/kotlin/com/hopa/feature/settings/PreferencesSettings.kt` | tone; length joins the Answers subpage | have |
