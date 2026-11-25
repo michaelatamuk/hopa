@@ -1,4 +1,4 @@
-﻿name: CI
+name: CI
 
 # Honest constraints of this workflow:
 #
@@ -71,7 +71,7 @@ jobs:
       - name: Install packages
         run: |
           python -m pip install -U pip
-          python -m pip install -e "./services/wire" -e "./services/bridge" -e "./services/relay" -e "./services/evals/bench[dev]" -e "./services/evals/baseline[dev]" "ruff>=0.6" "pytest>=8" "jsonschema>=4" "Pillow>=10" "numpy>=1.26"
+          python -m pip install -e "./services/wire" -e "./services/bridge" -e "./services/relay" -e "./services/evals/bench[dev]" -e "./services/evals/baseline[dev]" "ruff>=0.6" "pytest>=8" "jsonschema>=4" "Pillow>=10" "numpy>=1.26" "cryptography>=42"
       - name: Ruff
         run: ruff check services/wire services/bridge services/relay services/evals/bench services/evals/baseline
       - name: Ruff format
@@ -100,6 +100,12 @@ jobs:
         run: python tools/checks/check-gateway-fixtures.py
       - name: Family board schemas and fixtures
         run: python tools/checks/check-family-schemas.py
+      - name: A2UI catalog and fixtures
+        run: python tools/checks/check-a2ui.py
+      - name: Generated A2UI fixtures are current
+        run: python tools/scripts/build-a2ui-fixtures.py --check
+      - name: Generated approval signature fixtures are current
+        run: python tools/scripts/build-approval-signature-fixtures.py --check
       - name: Wire types match the schemas
         run: python tools/checks/check-wire-types.py
       - name: Routing fixtures
@@ -197,17 +203,14 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Cache Kotlin compiler
-        uses: actions/cache@v4
-        with:
-          path: .tools/kotlinc
-          key: kotlin-2.4.21-linux
       - name: Install contract-test dependencies
         run: python -m pip install jsonschema
       - name: Compile and test
-        run: bash tools/scripts/brain.sh
+        run: ./apps/android/gradlew -p services/brain check --no-daemon
       - name: Cross-language contract
         run: python tools/scripts/brain-contract.py
+      - name: Protocol schema and golden frames
+        run: python tools/scripts/protocol-contract.py
 
   security:
     name: secret and license scan
