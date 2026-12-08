@@ -15,6 +15,7 @@ import com.hopa.agent.decision.model.ModelDecisionPolicy
 import com.hopa.agent.goal.GoalVerification
 import com.hopa.agent.goal.GoalVerifier
 import com.hopa.agent.loop.AgentLoop
+import com.hopa.agent.loop.LoopConfig
 import com.hopa.agent.loop.StepGate
 import com.hopa.agent.plan.PlanSource
 import com.hopa.agent.recipe.RecipeDecisionPolicy
@@ -231,6 +232,9 @@ class TurnRunner(
     ): TurnOutcome {
         val loop = AgentLoop(
             policy = policy,
+            // A graph/anchor turn spends no tokens; a chained prompt visits two
+            // apps in one turn, so it gets more steps than the single-app 14.
+            config = LoopConfig(maxSteps = if (graphInChain) CHAINED_MAX_STEPS else LoopConfig().maxSteps),
             device = request.device,
             executor = executorFor(request.device),
             recorder = recorder,
@@ -377,6 +381,9 @@ class TurnRunner(
     }
 
     private companion object {
+        /** Room for a two-leg graph/anchor prompt (a leg is ~6-10 steps). */
+        const val CHAINED_MAX_STEPS = 44
+
         /**
          * A graph step spends no tokens, so a turn that never asked a model is a
          * graph turn: the receipt can say Graph without a per-step source.

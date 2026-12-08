@@ -4,6 +4,15 @@
   "home_state": "s1",
   "missions": [
     {
+      "kind": "inbox",
+      "pattern": "^(?:please\\s+)?(?:check|open|go\\s+to|view|show(?:\\s+me)?)\\s+(?:my\\s+)?(?:app\\s+)?\"?(?:gmail|e-?mail)\"?(?:\\s+inbox)?\\s+then\\s+(?:what'?s|what\\s+is)\\s+on\\s+my\\s+calendar\\s+today\\s*\\??$",
+      "fields": {},
+      "then": {
+        "app": "Google Calendar",
+        "mission": "what's on my calendar today"
+      }
+    },
+    {
       "kind": "send",
       "pattern": "^(?:please\\s+)?(?:send|write|compose)(?:\\s+and\\s+send)?\\s+(?:an?\\s+)?(?:e-?mail|mail|message)\\s+to\\s+\"?(?P<to>[^\"]+?)\"?\\s+(?:with\\s+)?subject\\s+\"(?P<subject>[^\"]+)\"\\s+saying\\s+\"(?P<body>[^\"]+)\"$",
       "fields": {
@@ -157,8 +166,8 @@
       "subject": "com.google.android.gm:id/subject",
       "date": "com.google.android.gm:id/date"
     },
-    "max": 50,
-    "max_scrolls": 10,
+    "max": 10,
+    "max_scrolls": 1,
     "swipe": [
       540,
       1900,

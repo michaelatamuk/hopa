@@ -26,6 +26,57 @@
   },
   "missions": [
     {
+      "kind": "events_today",
+      "pattern": "^(?:please\\s+)?(?:check|open|view)\\s+my\\s+calendar(?:\\s+for)?\\s+today\\s+then\\s+(?:check|open|show)(?:\\s+me)?\\s+(?:my\\s+)?gmail(?:\\s+inbox)?\\s*$",
+      "fields": {},
+      "then": {
+        "app": "Gmail",
+        "mission": "check my gmail inbox"
+      }
+    },
+    {
+      "kind": "events_today",
+      "pattern": "^(?:please\\s+)?(?:do\\s+i\\s+have\\s+any\\s+events\\s+today|what'?s\\s+on\\s+my\\s+calendar\\s+today|what\\s+is\\s+on\\s+my\\s+calendar\\s+today)\\s+then\\s+(?:check|open|show)(?:\\s+me)?\\s+(?:my\\s+)?gmail(?:\\s+inbox)?\\s*\\??$",
+      "fields": {},
+      "then": {
+        "app": "Gmail",
+        "mission": "check my gmail inbox"
+      }
+    },
+    {
+      "kind": "add_event",
+      "pattern": "^(?:please\\s+)?(?:add|create)\\s+(?:an?\\s+)?(?:event\\s+)?`?(?P<title>[^ `]+(?: [^ `]+)*)`?\\s+to\\s+(?:my\\s+)?calendar\\s+on\\s+(?P<date>\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})\\s+then\\s+(?:write|compose)\\s+(?:an?\\s+)?(?:e-?mail|mail|message)\\s+to\\s+\"?(?P<to>[^\"]+?)\"?\\s+(?:with\\s+)?subject\\s+(?P<subject>.+?)\\s+saying\\s+(?P<body>.+)$",
+      "unique_words": [
+        "calendar"
+      ],
+      "fields": {
+        "title": "text",
+        "date": "text",
+        "to": "recipient",
+        "subject": "text",
+        "body": "text"
+      },
+      "then": {
+        "app": "Gmail",
+        "mission": "write an email to ${to} with subject ${subject} saying ${body}"
+      }
+    },
+    {
+      "kind": "add_event",
+      "pattern": "^(?:please\\s+)?(?:add|create)\\s+(?:an?\\s+)?(?:event\\s+)?`?(?P<title>[^ `]+(?: [^ `]+)*)`?\\s+to\\s+(?:my\\s+)?calendar\\s+on\\s+(?P<date>\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})\\s+then\\s+(?:check|open|show)(?:\\s+me)?\\s+(?:my\\s+)?gmail(?:\\s+inbox)?$",
+      "unique_words": [
+        "calendar"
+      ],
+      "fields": {
+        "title": "text",
+        "date": "text"
+      },
+      "then": {
+        "app": "Gmail",
+        "mission": "check my gmail inbox"
+      }
+    },
+    {
       "kind": "show_month",
       "pattern": "^(?:please\\s+)?show\\s+me\\s+the\\s+(?P<week>first|second|third|fourth)\\s+week\\s+of\\s+next\\s+month\\s*\\??$",
       "fields": {

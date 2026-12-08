@@ -1,0 +1,168 @@
+{
+  "name": "Gmail",
+  "package": "com.google.android.gm",
+  "home_state": "s1",
+  "missions": [
+    {
+      "kind": "send",
+      "pattern": "^(?:please\\s+)?(?:send|write|compose)(?:\\s+and\\s+send)?\\s+(?:an?\\s+)?(?:e-?mail|mail|message)\\s+to\\s+\"?(?P<to>[^\"]+?)\"?\\s+(?:with\\s+)?subject\\s+\"(?P<subject>[^\"]+)\"\\s+saying\\s+\"(?P<body>[^\"]+)\"$",
+      "fields": {
+        "to": "recipient",
+        "subject": "text",
+        "body": "text"
+      }
+    },
+    {
+      "kind": "send",
+      "pattern": "^(?:please\\s+)?(?:send|write|compose)(?:\\s+and\\s+send)?\\s+(?:an?\\s+)?(?:e-?mail|mail|message)\\s+to\\s+(?P<to>.+?)\\s+(?:with\\s+)?subject\\s+(?P<subject>.+?)\\s+saying\\s+(?P<body>.+)$",
+      "unique_words": [
+        "subject",
+        "saying"
+      ],
+      "fields": {
+        "to": "recipient",
+        "subject": "text",
+        "body": "text"
+      }
+    },
+    {
+      "kind": "inbox",
+      "pattern": "^(?:please\\s+)?(?:check|open|go\\s+to|view|show(?:\\s+me)?)\\s+(?:my\\s+)?(?:app\\s+)?\"?(?:gmail|e-?mail)\"?(?:\\s+inbox)?(?:\\s+\\(install if not already installed\\))?$",
+      "fields": {}
+    },
+    {
+      "kind": "folder",
+      "pattern": "^(?:please\\s+)?(?:(?:find|search\\s+for|show(?:\\s+me)?|view|open|list|check)\\s+)?(?:my\\s+|the\\s+)?(?P<folder>starred|snoozed|important|sent|scheduled|drafts?|all)\\s+(?:e-?mails?|mails?|messages?)(?:\\s+in\\s+(?:the\\s+)?gmail(?:\\s+app)?)?$",
+      "fields": {
+        "folder": "choice"
+      },
+      "choices": {
+        "folder": {
+          "starred": "Starred",
+          "snoozed": "Snoozed",
+          "important": "Important",
+          "sent": "Sent",
+          "scheduled": "Scheduled",
+          "draft": "Drafts",
+          "drafts": "Drafts",
+          "all": "All mail"
+        }
+      }
+    },
+    {
+      "kind": "folder",
+      "pattern": "^(?:please\\s+)?(?:find|show(?:\\s+me)?|view|open|list|check)\\s+(?:my\\s+)?(?:e-?mail\\s+|gmail\\s+)?(?P<folder>drafts|starred|snoozed|sent)(?:\\s+in\\s+(?:the\\s+)?gmail(?:\\s+app)?)?$",
+      "fields": {
+        "folder": "choice"
+      },
+      "choices": {
+        "folder": {
+          "starred": "Starred",
+          "snoozed": "Snoozed",
+          "important": "Important",
+          "sent": "Sent",
+          "scheduled": "Scheduled",
+          "draft": "Drafts",
+          "drafts": "Drafts",
+          "all": "All mail"
+        }
+      }
+    },
+    {
+      "kind": "most_recent",
+      "pattern": "^(?:please\\s+)?(?:find|open|show(?:\\s+me)?|read)\\s+(?:the\\s+|my\\s+)?(?:most\\s+recent|latest|last|newest)\\s+(?:e-?mail|mail|message)\\s+from\\s+'?(?P<query>[^']+?)'?(?:\\s+in\\s+(?:the\\s+)?gmail(?:\\s+app)?)?$",
+      "fields": {
+        "query": "text"
+      }
+    },
+    {
+      "kind": "most_recent",
+      "pattern": "^(?:please\\s+)?open\\s+(?:the\\s+|an?\\s+|my\\s+)?(?:e-?mail|mail|message)\\s+from\\s+'?(?P<query>[^']+?)'?(?:\\s+in\\s+(?:the\\s+)?gmail(?:\\s+app)?)?$",
+      "fields": {
+        "query": "text"
+      }
+    },
+    {
+      "kind": "search",
+      "pattern": "^(?:please\\s+)?(?:find|search(?:\\s+for)?|look\\s+for|show(?:\\s+me)?|list)\\s+(?:all\\s+)?(?:an?\\s+|the\\s+|my\\s+)?(?:e-?mails?|mails?|messages?)\\s+(?:from|about|with)\\s+'?(?P<query>[^']+?)'?(?:\\s+in\\s+(?:the\\s+)?gmail(?:\\s+app)?)?$",
+      "fields": {
+        "query": "text"
+      }
+    }
+  ],
+  "label_cues": {
+    "send": [
+      "send",
+      "write",
+      "compose"
+    ],
+    "search": [
+      "find",
+      "search",
+      "look",
+      "show",
+      "list"
+    ],
+    "inbox": [
+      "check",
+      "inbox",
+      "gmail"
+    ],
+    "folder": [
+      "starred",
+      "snoozed",
+      "drafts",
+      "all"
+    ],
+    "most_recent": [
+      "recent",
+      "latest",
+      "last",
+      "newest",
+      "open"
+    ]
+  },
+  "out_of_scope_vars": {},
+  "finish_states": [
+    "s1",
+    "s8",
+    "s12",
+    "s13",
+    "s16"
+  ],
+  "outcomes": {
+    "s14": "NOT_FOUND",
+    "s17": "NOT_FOUND"
+  },
+  "verify_send": {
+    "query": "in:sent subject:\"${subject}\"",
+    "row_text_id": "com.google.android.gm:id/subject",
+    "row_text": "${subject}",
+    "timeout_s": 30
+  },
+  "error_texts": [
+    "Couldn't send message",
+    "Something went wrong"
+  ],
+  "evidence_prefix": "gmail",
+  "collect": {
+    "states": [
+      "s1",
+      "s12",
+      "s16"
+    ],
+    "key": "subject",
+    "fields": {
+      "from": "com.google.android.gm:id/senders",
+      "subject": "com.google.android.gm:id/subject",
+      "date": "com.google.android.gm:id/date"
+    },
+    "max": 10,
+    "max_scrolls": 1,
+    "swipe": [
+      540,
+      1900,
+      800
+    ]
+  }
+}

@@ -39,8 +39,8 @@ object AnchorDates {
         fun cell(day: LocalDate): String =
             "${WEEKDAYS[day.dayOfWeek.value - 1]} ${"%02d".format(day.dayOfMonth)} ${MONTHS[day.monthValue - 1]}"
 
-        // day-view / week-view header desc: "Sunday 29 November 2026,"
-        fun header(day: LocalDate): String = "${cell(day)} ${day.year},"
+        // day-view / week-view header desc: "Sunday 29 November 2026" (the phone has no comma)
+        fun header(day: LocalDate): String = "${cell(day)} ${day.year}"
 
         val today = now
         val tomorrow = today.plusDays(1)

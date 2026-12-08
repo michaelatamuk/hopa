@@ -26,10 +26,6 @@
         "conditions": [
           {
             "kind": "has_id",
-            "value": "explore_tab_strip_button"
-          },
-          {
-            "kind": "has_id",
             "value": "search_omnibox_text_box"
           },
           {

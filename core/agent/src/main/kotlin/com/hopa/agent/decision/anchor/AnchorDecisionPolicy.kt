@@ -10,9 +10,11 @@ import com.hopa.decision.anchor.AnchorDates
 import com.hopa.decision.anchor.AnchorEngine
 import com.hopa.decision.anchor.AnchorState
 import com.hopa.decision.anchor.AnchorTransition
+import com.hopa.decision.anchor.ChainSpec
 import com.hopa.decision.anchor.FlatNode
 import com.hopa.decision.anchor.ListSpec
 import com.hopa.decision.anchor.MissionParser
+import com.hopa.decision.anchor.ParsedMission
 import com.hopa.decision.anchor.ScreenMatcher
 import com.hopa.decision.anchor.Selector
 import java.time.LocalDate
@@ -79,6 +81,17 @@ class AnchorDecisionPolicy(
     private var pending: AnchorApproval? = null
 
     /**
+     * The second mission this prompt hands off to (app.json `"then"`), and
+     * whether it already started: one turn, two apps, the second leg parsed
+     * and driven exactly like a one-app mission.
+     */
+    private var chain: ChainSpec? = null
+    private var chainStarted = false
+
+    /** The first leg ended on a step whose `then` would have finished the turn. */
+    private var chainPending = false
+
+    /**
      * One re-observation after an act whose expected state did not show yet:
      * the executor's after-observation can catch a screen mid-transition (a
      * closing drawer, a save that is still animating), and re-tapping a control
@@ -104,6 +117,10 @@ class AnchorDecisionPolicy(
             started = true
             choose()
         }
+        // The first leg of a chained prompt finished on the last step (a save
+        // whose `then` would have ended the turn): switch apps before reading
+        // the next screen.
+        if (chainPending) return startChain()
         val chosen = app ?: return pass(lastReason.ifBlank { "no anchor mission" })
         if (input.atStepLimit) {
             // The loop's last look: when the final state is already on screen
@@ -246,7 +263,16 @@ class AnchorDecisionPolicy(
         lastReason = ""
         for (tr in state.transitions.filter { it.to == next }) {
             if (tr.approval || tr.outward) return ask(chosen, state, tr)
-            transition(tr, nodes)?.let { return act(it, tr.then) }
+            val action = transition(tr, nodes)
+            if (action != null) {
+                if (tr.then != null && chain != null && !chainStarted) {
+                    // The leg is done, but the prompt goes on in another app:
+                    // drop the leg's answer and continue on the next decision.
+                    chainPending = true
+                    return act(action)
+                }
+                return act(action, tr.then)
+            }
             if (lastReason.isNotEmpty()) break
         }
         return pass(lastReason.ifBlank { "cannot reach $next from $actual on this screen" })
@@ -276,46 +302,7 @@ class AnchorDecisionPolicy(
             val parsed = MissionParser.parse(candidate, goal)
             when (parsed.status) {
                 "OK" -> {
-                    app = candidate
-                    kind = parsed.kind.orEmpty()
-                    variables.putAll(parsed.variables)
-                    variables["to"]?.takeIf { MissionParser.EMAIL.matches(it) }?.let { variables["to_address"] = it }
-                    if (candidate.dateVars) {
-                        // The calendar's selectors are relative to the device date:
-                        // fill the ${...} templates the graph's identify/selectors
-                        // reference (same as date_context in the Python prototype).
-                        AnchorDates.context(now).forEach { (key, value) -> variables.putIfAbsent(key, value) }
-                        // The date text field wants zero-padded MM/DD/YYYY.
-                        variables["date"]?.let { raw ->
-                            AnchorDates.dateInput(raw)?.let { variables["date_input"] = it }
-                        }
-                    }
-                    val dateSpec = candidate.dates
-                    if (dateSpec != null) {
-                        // The mission carries the dates itself (Agoda): derive the
-                        // templating tokens and refuse impossible ranges. A problem
-                        // hands the whole turn to the model.
-                        val problems = AnchorDates.missionDates(dateSpec, variables, now)
-                        if (problems.isNotEmpty()) {
-                            app = null
-                            lastReason = "unusable dates: ${problems.joinToString("; ")}"
-                            return
-                        }
-                    }
-                    mode = deriveMode(candidate, goal, variables)
-                    task = parsed.spec?.engineTask?.let { ScreenMatcher.fill(it, variables) }
-                        ?: maskTask(candidate, goal)
-                    // A send mission snapshots the matching rows in Sent before
-                    // composing, so the send can be proven afterwards.
-                    if (kind == SEND_KIND && candidate.verifySend != null) {
-                        val verify = candidate.verifySend!!
-                        variables["query"] = ScreenMatcher.fill(verify.query, variables)
-                        sentPhase = BEFORE
-                        sentStep = SEARCH
-                        sentBacks = 0
-                    }
-                    // An app without a home_via path starts its mission wherever it opens.
-                    homeReached = candidate.homeVia == null
+                    if (!adopt(candidate, parsed, goal)) return
                     return
                 }
                 // anchor -> model -> person: an ambiguous prompt goes to the model
@@ -325,6 +312,107 @@ class AnchorDecisionPolicy(
                 }
             }
         }
+    }
+
+    /**
+     * Take a parsed mission as this policy's leg: its app, kind, variables and
+     * task, plus the app-specific preparation (device dates, the Sent snapshot
+     * before a send). Returns false when the leg cannot run, with [lastReason]
+     * saying why; the caller then hands the turn to the next rung.
+     */
+    private fun adopt(candidate: AnchorApp, parsed: ParsedMission, mission: String): Boolean {
+        app = candidate
+        kind = parsed.kind.orEmpty()
+        chain = parsed.spec?.then
+        variables.putAll(parsed.variables)
+        variables["to"]?.takeIf { MissionParser.EMAIL.matches(it) }?.let { variables["to_address"] = it }
+        if (candidate.dateVars) {
+            // The calendar's selectors are relative to the device date:
+            // fill the ${...} templates the graph's identify/selectors
+            // reference (same as date_context in the Python prototype).
+            AnchorDates.context(now).forEach { (key, value) -> variables.putIfAbsent(key, value) }
+            // The date text field wants zero-padded MM/DD/YYYY.
+            variables["date"]?.let { raw ->
+                AnchorDates.dateInput(raw)?.let { variables["date_input"] = it }
+            }
+        }
+        val dateSpec = candidate.dates
+        if (dateSpec != null) {
+            // The mission carries the dates itself (Agoda): derive the
+            // templating tokens and refuse impossible ranges. A problem
+            // hands the whole turn to the model.
+            val problems = AnchorDates.missionDates(dateSpec, variables, now)
+            if (problems.isNotEmpty()) {
+                app = null
+                lastReason = "unusable dates: ${problems.joinToString("; ")}"
+                return false
+            }
+        }
+        mode = deriveMode(candidate, mission, variables)
+        task = parsed.spec?.engineTask?.let { ScreenMatcher.fill(it, variables) }
+            ?: maskTask(candidate, mission)
+        // A mission that actually sends ("send ...") snapshots the matching
+        // rows in Sent before composing, so the send can be proven afterwards.
+        // A write-only mission ("write ...") sends nothing, so it needs no
+        // snapshot and its draft is the answer.
+        if (kind == SEND_KIND && candidate.verifySend != null && "send" in AnchorEngine.words(mission)) {
+            val verify = candidate.verifySend!!
+            variables["query"] = ScreenMatcher.fill(verify.query, variables)
+            sentPhase = BEFORE
+            sentStep = SEARCH
+            sentBacks = 0
+        }
+        // An app without a home_via path starts its mission wherever it opens.
+        homeReached = candidate.homeVia == null
+        return true
+    }
+
+    /**
+     * The first leg finished and the prompt names a second mission (a
+     * `"then"` in the app.json mission): reset the leg's screen state, parse
+     * the templated mission with the second app's own patterns, and launch
+     * that app. The turn still ends by the second leg's own terminal or
+     * answer, so nothing new executes silently.
+     */
+    private fun startChain(): DecisionOutcome {
+        chainPending = false
+        val link = chain
+        chainStarted = true
+        chain = null
+        if (link == null) return pass("no chained mission")
+        val target = apps.firstOrNull { it.name == link.app }
+            ?: return pass("the chained app ${link.app} is not available")
+        val mission = ScreenMatcher.fill(link.mission, variables)
+        val parsed = MissionParser.parse(target, mission)
+        if (parsed.status != "OK") {
+            return pass("the chained mission is not understood: ${parsed.reason.ifBlank { parsed.status }}")
+        }
+        // A new leg: none of the first app's screens, calls or proof carry over.
+        variables.clear()
+        current = null
+        calls.clear()
+        listed.clear()
+        listedKeys.clear()
+        listPages = 0
+        homeReached = false
+        afterHomeRow = false
+        settle = false
+        settleRounds = 0
+        settleBudget = 0
+        sentPhase = NONE
+        sentStep = SEARCH
+        sentBacks = 0
+        snapshotRows = emptyList()
+        sentBefore = null
+        proofBefore = null
+        if (!adopt(target, parsed, mission)) {
+            return pass(lastReason.ifBlank { "the chained mission is not usable" })
+        }
+        // The call history starts on the new app: its rules never see the
+        // first app's states. The launch is explicit, so the next decision
+        // reads the second app's home screen.
+        launched = true
+        return act(Action(kind = "ui.launch", app = target.packageName, timeoutMs = 8_000))
     }
 
     /**
@@ -663,6 +751,9 @@ class AnchorDecisionPolicy(
     }
 
     private fun finished(chosen: AnchorApp, state: AnchorState, nodes: List<FlatNode>): DecisionOutcome {
+        // A chained prompt's first leg ends here; the answer belongs to the
+        // second leg, so hand the turn over instead of saying the first "done".
+        if (chain != null && !chainStarted) return startChain()
         val outcome = chosen.outcomes[state.id]
         val spec = chosen.collect
         if (outcome == null && spec != null && state.id in spec.states) {

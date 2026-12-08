@@ -28,10 +28,6 @@
             "value": "com.google.android.gm:id/compose_button"
           },
           {
-            "kind": "text",
-            "value": "Search in mail"
-          },
-          {
             "kind": "none_text",
             "value": "Search results showing"
           },

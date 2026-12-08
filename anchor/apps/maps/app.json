@@ -40,6 +40,24 @@
   "missions": [
     {
       "kind": "navigate",
+      "pattern": "^(?:please\\s+)?navigate\\s+from\\s+(?P<src>.+?)\\s+to\\s+(?P<dst>.+?)\\s+by\\s+(?P<bymode>car|bus|walking|walk|foot|bicycle|transit)\\s+then\\s+(?:add|create)\\s+(?P<title>.+?)\\s+to\\s+(?:my\\s+)?calendar\\s+on\\s+(?P<date>\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})$",
+      "unique_words": [
+        "calendar"
+      ],
+      "fields": {
+        "src": "text",
+        "dst": "text",
+        "bymode": "text",
+        "title": "text",
+        "date": "text"
+      },
+      "then": {
+        "app": "Google Calendar",
+        "mission": "add ${title} to my calendar on ${date}"
+      }
+    },
+    {
+      "kind": "navigate",
       "pattern": "^.*?\\bfrom (?P<src>.+?) to (?P<dst>.+?)(?:\\s+by\\s+(?P<bymode>.+?)|\\s+on\\s+(?P<onword>.+?)|\\s+at\\s+(?P<time>.+?))?$"
     },
     {

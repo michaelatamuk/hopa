@@ -1,0 +1,171 @@
+{
+  "name": "Google Calendar",
+  "package": "com.google.android.calendar",
+  "home_state": "s1",
+  "date_vars": true,
+  "home_via": {
+    "drawer_state": "s2",
+    "drawer_button": {
+      "by": "desc",
+      "value": "Show Calendar List and Settings drawer"
+    },
+    "home_row": {
+      "by": "desc",
+      "value": "Month view"
+    },
+    "today_button": {
+      "by": "desc",
+      "value": "Jump to Today"
+    },
+    "back_states": [
+      "s9",
+      "s10",
+      "s12",
+      "s13"
+    ]
+  },
+  "missions": [
+    {
+      "kind": "events_today",
+      "pattern": "^(?:please\\s+)?(?:check|open|view)\\s+my\\s+calendar(?:\\s+for)?\\s+today\\s+then\\s+(?:check|open|show)(?:\\s+me)?\\s+(?:my\\s+)?gmail(?:\\s+inbox)?\\s*$",
+      "fields": {},
+      "then": {
+        "app": "Gmail",
+        "mission": "check my gmail inbox"
+      }
+    },
+    {
+      "kind": "show_month",
+      "pattern": "^(?:please\\s+)?show\\s+me\\s+the\\s+(?P<week>first|second|third|fourth)\\s+week\\s+of\\s+next\\s+month\\s*\\??$",
+      "fields": {
+        "week": "text"
+      }
+    },
+    {
+      "kind": "show_month",
+      "pattern": "^(?:please\\s+)?open\\s+(?:the\\s+)?calendar\\s+and\\s+show\\s+me\\s+the\\s+(?P<week>first|second|third|fourth)\\s+week\\s+of\\s+next\\s+month\\s*\\??$",
+      "fields": {
+        "week": "text"
+      }
+    },
+    {
+      "kind": "events_today",
+      "pattern": "^(?:please\\s+)?(?:do\\s+i\\s+have\\s+any\\s+events\\s+today|what'?s\\s+on\\s+my\\s+calendar\\s+today|what\\s+is\\s+on\\s+my\\s+calendar\\s+today)\\s*\\??$",
+      "fields": {}
+    },
+    {
+      "kind": "events_tomorrow",
+      "pattern": "^(?:please\\s+)?(?:do\\s+i\\s+have\\s+any\\s+events\\s+tomorrow|what'?s\\s+on\\s+my\\s+calendar\\s+tomorrow|what\\s+is\\s+on\\s+my\\s+calendar\\s+tomorrow)\\s*\\??$",
+      "fields": {}
+    },
+    {
+      "kind": "events_weekend",
+      "pattern": "^(?:please\\s+)?(?:do\\s+i\\s+have\\s+any\\s+events\\s+this\\s+weekend|what'?s\\s+on\\s+my\\s+calendar\\s+this\\s+weekend|what\\s+is\\s+on\\s+my\\s+calendar\\s+this\\s+weekend)\\s*\\??$",
+      "fields": {}
+    },
+    {
+      "kind": "events_this_week",
+      "pattern": "^(?:please\\s+)?show\\s+me\\s+this\\s+week'?s\\s+events\\s*\\??$",
+      "fields": {}
+    },
+    {
+      "kind": "events_next_week",
+      "pattern": "^(?:please\\s+)?show\\s+me\\s+(?:the\\s+)?events\\s+next\\s+week\\s*\\??$",
+      "fields": {}
+    },
+    {
+      "kind": "next_event",
+      "pattern": "^(?:please\\s+)?when\\s+is\\s+my\\s+next\\s+(?:appointment|meeting|event)\\s*\\??$",
+      "fields": {}
+    },
+    {
+      "kind": "add_event",
+      "pattern": "^(?:please\\s+)?(?:add|create)\\s+(?:an?\\s+)?(?:event\\s+)?`?(?P<title>[^ `]+(?: [^ `]+)*)`?\\s+to\\s+(?:my\\s+)?calendar\\s+(?:on\\s+)?(?P<date>\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})\\s*[?.]?$",
+      "unique_words": ["calendar"],
+      "fields": {
+        "title": "text",
+        "date": "text"
+      }
+    },
+    {
+      "kind": "add_event",
+      "pattern": "^(?:please\\s+)?(?:open\\s+(?:the\\s+)?calendar\\s+(?:and|to)\\s+)?(?:add|create)\\s+(?:an?\\s+)?(?:event\\s+)?`?(?P<title>[^ `]+(?: [^ `]+)*)`?\\s+in\\s+(?P<date>\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})\\s*[?.]?$",
+      "unique_words": ["in"],
+      "fields": {
+        "title": "text",
+        "date": "text"
+      }
+    },
+    {
+      "kind": "add_event",
+      "pattern": "^(?:please\\s+)?(?:open\\s+(?:the\\s+)?calendar\\s+(?:and|to)\\s+)?(?:add|create)\\s+(?:an?\\s+)?(?:event\\s+)?`?(?P<title>[^ `]+(?: [^ `]+)*)`?\\s+on\\s+(?P<date>\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})\\s*[?.]?$",
+      "unique_words": ["on"],
+      "fields": {
+        "title": "text",
+        "date": "text"
+      }
+    }
+  ],
+  "label_cues": {
+    "month": [
+      "month"
+    ],
+    "today": [
+      "today"
+    ],
+    "tomorrow": [
+      "tomorrow"
+    ],
+    "weekend": [
+      "weekend"
+    ],
+    "week": [
+      "week"
+    ],
+    "appointment": [
+      "appointment"
+    ],
+    "meeting": [
+      "meeting"
+    ]
+  },
+  "finish_states": [
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8"
+  ],
+  "kind_terminals": {
+    "show_month": [
+      "s3"
+    ],
+    "events_today": [
+      "s4"
+    ],
+    "events_tomorrow": [
+      "s5"
+    ],
+    "events_weekend": [
+      "s7"
+    ],
+    "events_this_week": [
+      "s7"
+    ],
+    "events_next_week": [
+      "s8"
+    ],
+    "next_event": [
+      "s6"
+    ]
+  },
+  "out_of_scope_vars": {
+    "week": "the month grid shows every week of the month at once, so any 'Nth week of next month' resolves to the next-month grid (all rows on screen)"
+  },
+  "error_texts": [
+    "Couldn't load calendar",
+    "Something went wrong"
+  ],
+  "evidence_prefix": "cal"
+}

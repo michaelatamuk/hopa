@@ -105,6 +105,9 @@ object AnchorLoader {
             },
             fill = obj.obj("fill").mapValues { it.value.text() },
             engineTask = obj["engine_task"]?.text()?.takeIf { it.isNotBlank() },
+            then = (obj["then"] as? JsonObject)?.let { link ->
+                ChainSpec(app = link.string("app"), mission = link.string("mission"))
+            },
         )
     }
 

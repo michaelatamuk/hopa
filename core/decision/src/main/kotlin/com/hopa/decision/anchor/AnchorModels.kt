@@ -113,6 +113,21 @@ data class MissionSpec(
     val fill: Map<String, String> = emptyMap(),
     /** The task template the rules see verbatim; when absent the policy masks the mission. */
     val engineTask: String? = null,
+    /**
+     * The second app a mission hands off to when its own leg finishes (maps
+     * navigate -> calendar add event). One prompt, two apps; the mission
+     * template is filled from the first leg's variables before it is parsed
+     * with the second app's own patterns.
+     */
+    val then: ChainSpec? = null,
+)
+
+/** The next mission of a chained prompt: an app name and the mission template. */
+data class ChainSpec(
+    /** The [AnchorApp.name] of the second app ("calendar"). */
+    val app: String,
+    /** A mission in that app's own patterns, with `${var}` values from the first leg. */
+    val mission: String,
 )
 
 data class AnchorRule(

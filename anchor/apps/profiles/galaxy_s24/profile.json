@@ -1,0 +1,13 @@
+{
+  "id": "galaxy_s24",
+  "device": "Samsung SM-S926B (Galaxy S24), Android 17, en-GB",
+  "captured": "2026-12-08",
+  "why": "The default anchor data was captured on an emulator (Maps) and a Huawei (Gmail). On this phone two landmarks and one date format differ. The overrides below are the minimum that lets the same engine run here; the default files stay untouched.",
+  "overrides": {
+    "maps/graph.json": "s1 (home) no longer requires explore_tab_strip_button: this Maps version does not have it",
+    "gmail/graph.json": "s1 (inbox) no longer requires the text 'Search in mail': this Gmail version says 'Search in emails'",
+    "gmail/app.json": "collect is capped at 10 rows and 1 scroll for the demo recording; the default still reads the whole list",
+    "calendar/app.json": "adds the events_today -> Gmail inbox chain used in the demo"
+  },
+  "status": "proposal: the app does not read profiles yet (AnchorCatalog has no profile parameter); kept here for review"
+}

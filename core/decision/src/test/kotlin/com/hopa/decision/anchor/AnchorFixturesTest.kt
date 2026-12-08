@@ -68,6 +68,15 @@ class AnchorFixturesTest {
     }
 
     @Test
+    fun `the calendar chain prompt parses`() {
+        val calendar = AnchorCatalog.load(listOf("calendar")).single()
+        val parsed = MissionParser.parse(calendar, "what is on my calendar today then check my gmail inbox")
+        assertEquals("OK", parsed.status, parsed.reason)
+        assertEquals("events_today", parsed.kind)
+        assertEquals("Gmail", parsed.spec?.then?.app)
+    }
+
+    @Test
     fun `graph transitions point at existing states`() {
         for (loaded in AnchorCatalog.load()) {
             for (state in loaded.graph.states.values) {
