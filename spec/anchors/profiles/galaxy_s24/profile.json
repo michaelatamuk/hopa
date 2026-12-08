@@ -9,5 +9,5 @@
     "gmail/app.json": "collect is capped at 10 rows and 1 scroll for the demo recording; the default still reads the whole list",
     "calendar/app.json": "adds the events_today -> Gmail inbox chain used in the demo"
   },
-  "status": "proposal: the app does not read profiles yet (AnchorCatalog has no profile parameter); kept here for review"
+  "status": "for review: the app does not read profiles yet (AnchorCatalog has no profile parameter); the same overrides are also applied to the default data in this branch for the demo"
 }

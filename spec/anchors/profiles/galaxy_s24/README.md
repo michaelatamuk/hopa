@@ -4,10 +4,13 @@ The default `spec/anchors/<app>/` data was captured on an emulator (Maps) and a
 Huawei phone (Gmail). This phone (Samsung SM-S926B, Android 17, en-GB) differs in
 two landmarks and one date format, so the same engine needed a few overrides.
 
-This directory is a **review proposal**, not a second data set:
+This directory lists the device-specific overrides in one place for review:
 
 - only the files that differ from the default are here;
 - everything else is read from `spec/anchors/<app>/`;
+- for the demo build these overrides are also applied to the default files in
+  this branch. If the team prefers the defaults untouched, revert them there
+  and keep this directory only;
 - the app does not read profiles yet. `AnchorCatalog` has no profile parameter,
   so the files are inert until that lands.
 
